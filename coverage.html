@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>go-magnet: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/roarc0/go-magnet/error.go (0.0%)</option>
+				
+				<option value="file1">github.com/roarc0/go-magnet/magnet.go (83.1%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package magnet
+
+// ErrorInvalidMagnet represents an error when a magnet URI is invalid.
+type ErrorInvalidMagnet struct {
+        msg string
+        err error
+}
+
+func (e *ErrorInvalidMagnet) Unwrap() error <span class="cov0" title="0">{
+        return e.err
+}</span>
+
+func (e *ErrorInvalidMagnet) Error() string <span class="cov0" title="0">{
+        return e.msg
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package magnet
+
+import (
+        "fmt"
+        "net/url"
+        "strconv"
+        "strings"
+)
+
+var (
+        magnetPrefix = "magnet:?"
+)
+
+// Magnet represents a parsed magnet link.
+type Magnet struct {
+        ExactTopics       []string // xt
+        DisplayNames      []string // dn
+        ExactLength       uint64   // xl
+        AddressTrackers   []string // tr
+        WebSeeds          []string // ws
+        AcceptableSources []string // as
+        ExactSources      []string // xs
+        KeywordTopics     []string // kt
+        ManifestTopics    []string // mt
+        SelectOnly        []string // so
+        PEer              []string // x.pe
+}
+
+// Parse parses a magnet URI and returns a Magnet.
+func Parse(magnetURI string) (*Magnet, error) <span class="cov8" title="1">{
+        if !strings.HasPrefix(magnetURI, magnetPrefix) </span><span class="cov8" title="1">{
+                return nil, &amp;ErrorInvalidMagnet{msg: "missing magnet URI prefix"}
+        }</span>
+
+        <span class="cov8" title="1">values, err := url.ParseQuery(magnetURI[8:])
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, &amp;ErrorInvalidMagnet{msg: "failed to parse magnet URI", err: err}
+        }</span>
+
+        <span class="cov8" title="1">magnet := &amp;Magnet{}
+
+        if dn, ok := values["dn"]; ok </span><span class="cov8" title="1">{
+                magnet.DisplayNames = dn
+        }</span>
+
+        <span class="cov8" title="1">if xl, err := parseExactLength(values["xl"]); err != nil </span><span class="cov8" title="1">{
+                return nil, &amp;ErrorInvalidMagnet{msg: "failed to parse magnet XL field", err: err}
+        }</span> else<span class="cov8" title="1"> {
+                magnet.ExactLength = xl
+        }</span>
+
+        <span class="cov8" title="1">if tr, ok := values["tr"]; ok </span><span class="cov8" title="1">{
+                magnet.AddressTrackers = tr
+        }</span>
+
+        // TODO support xt.1, xt.2, xt.3, ...
+        <span class="cov8" title="1">if xt, ok := values["xt"]; ok </span><span class="cov8" title="1">{
+                magnet.ExactTopics = xt
+        }</span>
+
+        <span class="cov8" title="1">if ws, ok := values["ws"]; ok </span><span class="cov8" title="1">{
+                magnet.WebSeeds = ws
+        }</span>
+
+        <span class="cov8" title="1">if as, ok := values["as"]; ok </span><span class="cov0" title="0">{
+                magnet.AcceptableSources = as
+        }</span>
+
+        <span class="cov8" title="1">if xs, ok := values["xs"]; ok </span><span class="cov8" title="1">{
+                magnet.ExactSources = xs
+        }</span>
+
+        <span class="cov8" title="1">if kt, ok := values["kt"]; ok </span><span class="cov0" title="0">{
+                magnet.KeywordTopics = kt
+        }</span>
+
+        <span class="cov8" title="1">if mt, ok := values["mt"]; ok </span><span class="cov0" title="0">{
+                magnet.ManifestTopics = mt
+        }</span>
+
+        <span class="cov8" title="1">if so, ok := values["so"]; ok </span><span class="cov0" title="0">{
+                magnet.SelectOnly = so
+        }</span>
+
+        <span class="cov8" title="1">if pe, ok := values["x.pe"]; ok </span><span class="cov0" title="0">{
+                magnet.PEer = pe
+        }</span>
+
+        <span class="cov8" title="1">return magnet, nil</span>
+}
+
+func parseExactLength(value []string) (uint64, error) <span class="cov8" title="1">{
+        if len(value) == 0 </span><span class="cov8" title="1">{
+                return 0, nil
+        }</span> else<span class="cov8" title="1"> if len(value) &gt; 1 </span><span class="cov8" title="1">{
+                return 0, fmt.Errorf("got %d", len(value))
+        }</span>
+
+        <span class="cov8" title="1">return strconv.ParseUint(value[0], 10, 64)</span>
+}
+
+// String returns the magnet URI.
+func (m *Magnet) String() string <span class="cov8" title="1">{
+        values := url.Values{}
+
+        for _, xt := range m.ExactTopics </span><span class="cov8" title="1">{
+                values.Add("xt", xt)
+        }</span>
+
+        <span class="cov8" title="1">for _, dn := range m.DisplayNames </span><span class="cov8" title="1">{
+                values.Add("dn", dn)
+        }</span>
+
+        <span class="cov8" title="1">if m.ExactLength != 0 </span><span class="cov8" title="1">{
+                values.Add("xl", strconv.FormatUint(m.ExactLength, 10))
+        }</span>
+
+        <span class="cov8" title="1">for _, tr := range m.AddressTrackers </span><span class="cov8" title="1">{
+                values.Add("tr", tr)
+        }</span>
+
+        <span class="cov8" title="1">for _, ws := range m.WebSeeds </span><span class="cov8" title="1">{
+                values.Add("ws", ws)
+        }</span>
+
+        <span class="cov8" title="1">for _, as := range m.AcceptableSources </span><span class="cov0" title="0">{
+                values.Add("as", as)
+        }</span>
+
+        <span class="cov8" title="1">for _, xs := range m.ExactSources </span><span class="cov8" title="1">{
+                values.Add("xs", xs)
+        }</span>
+
+        <span class="cov8" title="1">for _, kt := range m.KeywordTopics </span><span class="cov0" title="0">{
+                values.Add("kt", kt)
+        }</span>
+
+        <span class="cov8" title="1">for _, mt := range m.ManifestTopics </span><span class="cov0" title="0">{
+                values.Add("mt", mt)
+        }</span>
+
+        <span class="cov8" title="1">for _, so := range m.SelectOnly </span><span class="cov0" title="0">{
+                values.Add("so", so)
+        }</span>
+
+        <span class="cov8" title="1">for _, pe := range m.PEer </span><span class="cov0" title="0">{
+                values.Add("x.pe", pe)
+        }</span>
+
+        <span class="cov8" title="1">return magnetPrefix + values.Encode()</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
